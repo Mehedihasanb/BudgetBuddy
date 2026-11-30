@@ -1,3 +1,5 @@
+name: budgetbuddy
+
 services:
     nginx:
         image: nginx:latest
