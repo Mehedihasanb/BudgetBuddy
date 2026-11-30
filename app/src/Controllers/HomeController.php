@@ -2,12 +2,20 @@
 
 namespace App\Controllers;
 
+use App\Core\Database;
+
 class HomeController
 {
     public function home($vars = [])
     {
-        // normally we don't want to echo from a controller method directly
-        // but rather load a view template
-        echo "Welcome home!";
+        // temporary page to check the setup, will be replaced by a real view
+        try {
+            Database::getConnection();
+            $dbStatus = 'connected';
+        } catch (\PDOException $e) {
+            $dbStatus = 'not connected';
+        }
+
+        echo "<h1>BudgetBuddy</h1><p>Database: {$dbStatus}</p>";
     }
 }
