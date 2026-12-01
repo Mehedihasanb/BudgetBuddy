@@ -18,7 +18,8 @@ services:
         volumes:
             - ./app:/app
         depends_on:
-            - mysql
+            mysql:
+                condition: service_healthy
     mysql:
         image: mariadb:11
         environment:
@@ -26,6 +27,11 @@ services:
             MARIADB_USER: ${DB_USER}
             MARIADB_PASSWORD: ${DB_PASSWORD}
             MARIADB_DATABASE: ${DB_NAME}
+        healthcheck:
+            test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+            interval: 5s
+            timeout: 5s
+            retries: 20
         volumes:
             - mysqldata:/var/lib/mysql
         ports:

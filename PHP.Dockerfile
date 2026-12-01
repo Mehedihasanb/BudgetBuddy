@@ -14,5 +14,5 @@ WORKDIR /app
 # Allow running Composer as root within the container
 ENV COMPOSER_ALLOW_SUPERUSER=1
 
-# On container start, install dependencies if vendor is missing, then start php-fpm
-CMD ["sh", "-lc", "[ -f vendor/autoload.php ] || composer install --no-interaction --no-progress; exec php-fpm"]
+# On container start: install dependencies if vendor is missing, run migrations and seed data, then start php-fpm
+CMD ["sh", "-lc", "[ -f vendor/autoload.php ] || composer install --no-interaction --no-progress; php database/migrate.php; exec php-fpm"]
