@@ -2,20 +2,28 @@
 
 namespace App\Controllers;
 
-use App\Core\Database;
+use App\Core\Auth;
+use App\Core\View;
 
 class HomeController
 {
-    public function home($vars = [])
+    public function home(): void
     {
-        // temporary page to check the setup, will be replaced by a real view
-        try {
-            Database::getConnection();
-            $dbStatus = 'connected';
-        } catch (\PDOException $e) {
-            $dbStatus = 'not connected';
+        if (Auth::check()) {
+            header('Location: /dashboard');
+            exit;
         }
+        View::render('home', ['title' => 'Home']);
+    }
 
-        echo "<h1>BudgetBuddy</h1><p>Database: {$dbStatus}</p>";
+    public function dashboard(): void
+    {
+        Auth::requireLogin();
+        View::render('dashboard', ['title' => 'Dashboard', 'user' => Auth::user()]);
+    }
+
+    public function privacy(): void
+    {
+        View::render('privacy', ['title' => 'Privacy statement']);
     }
 }

@@ -2,11 +2,26 @@
 
 require __DIR__ . '/../vendor/autoload.php';
 
+use App\Core\Session;
+use App\Core\View;
 use FastRoute\RouteCollector;
 use function FastRoute\simpleDispatcher;
 
+Session::start();
+
 $dispatcher = simpleDispatcher(function (RouteCollector $r) {
     $r->addRoute('GET', '/', ['App\Controllers\HomeController', 'home']);
+    $r->addRoute('GET', '/privacy', ['App\Controllers\HomeController', 'privacy']);
+
+    $r->addRoute('GET', '/login', ['App\Controllers\AuthController', 'showLogin']);
+    $r->addRoute('POST', '/login', ['App\Controllers\AuthController', 'login']);
+    $r->addRoute('GET', '/register', ['App\Controllers\AuthController', 'showRegister']);
+    $r->addRoute('POST', '/register', ['App\Controllers\AuthController', 'register']);
+    $r->addRoute('POST', '/logout', ['App\Controllers\AuthController', 'logout']);
+
+    $r->addRoute('GET', '/dashboard', ['App\Controllers\HomeController', 'dashboard']);
+
+    $r->addRoute('GET', '/admin', ['App\Controllers\AdminController', 'index']);
 });
 
 $httpMethod = $_SERVER['REQUEST_METHOD'];
@@ -15,8 +30,7 @@ $routeInfo = $dispatcher->dispatch($httpMethod, $uri);
 
 switch ($routeInfo[0]) {
     case FastRoute\Dispatcher::NOT_FOUND:
-        http_response_code(404);
-        echo 'Not Found';
+        View::render('errors/404', ['title' => 'Page not found'], 404);
         break;
     case FastRoute\Dispatcher::METHOD_NOT_ALLOWED:
         http_response_code(405);
