@@ -29,10 +29,13 @@ $path = strtok($_SERVER['REQUEST_URI'], '?');
             <div class="collapse navbar-collapse" id="mainNav">
                 <ul class="navbar-nav me-auto">
                     <?php if ($currentUser): ?>
-                        <li class="nav-item">
-                            <a class="nav-link<?= $path === '/dashboard' ? ' active' : '' ?>" href="/dashboard"
-                               <?= $path === '/dashboard' ? 'aria-current="page"' : '' ?>>Dashboard</a>
-                        </li>
+                        <?php foreach (['/dashboard' => 'Dashboard', '/transactions' => 'Transactions', '/categories' => 'Categories'] as $url => $label): ?>
+                            <?php $active = str_starts_with($path, $url); ?>
+                            <li class="nav-item">
+                                <a class="nav-link<?= $active ? ' active' : '' ?>" href="<?= $url ?>"
+                                   <?= $active ? 'aria-current="page"' : '' ?>><?= $label ?></a>
+                            </li>
+                        <?php endforeach; ?>
                         <?php if ($currentUser->isAdmin()): ?>
                             <li class="nav-item">
                                 <a class="nav-link<?= $path === '/admin' ? ' active' : '' ?>" href="/admin"

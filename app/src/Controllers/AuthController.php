@@ -3,12 +3,11 @@
 namespace App\Controllers;
 
 use App\Core\Auth;
-use App\Core\Csrf;
 use App\Core\Session;
 use App\Core\View;
 use App\Services\AuthService;
 
-class AuthController
+class AuthController extends Controller
 {
     private AuthService $authService;
 
@@ -54,9 +53,8 @@ class AuthController
         Auth::requireGuest();
         View::render('auth/register', [
             'title' => 'Create an account',
-            'errors' => Session::get('errors', []),
+            'errors' => $this->takeErrors(),
         ]);
-        Session::remove('errors');
         Session::clearOld();
     }
 
@@ -68,12 +66,11 @@ class AuthController
         $errors = $this->authService->validateRegistration($_POST);
 
         if (!empty($errors)) {
-            Session::set('errors', $errors);
-            Session::setOld([
+            // passwords are not put back in the form
+            $this->backWithErrors('/register', $errors, [
                 'name' => $_POST['name'] ?? '',
                 'email' => $_POST['email'] ?? '',
             ]);
-            $this->redirect('/register');
         }
 
         $user = $this->authService->register($_POST['name'], $_POST['email'], $_POST['password']);
@@ -95,17 +92,4 @@ class AuthController
         $this->redirect('/login');
     }
 
-    private function checkCsrf(): void
-    {
-        if (!Csrf::isValid($_POST['csrf_token'] ?? null)) {
-            View::render('errors/419', ['title' => 'Page expired'], 419);
-            exit;
-        }
-    }
-
-    private function redirect(string $url): void
-    {
-        header("Location: {$url}");
-        exit;
-    }
 }

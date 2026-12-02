@@ -21,6 +21,20 @@ $dispatcher = simpleDispatcher(function (RouteCollector $r) {
 
     $r->addRoute('GET', '/dashboard', ['App\Controllers\HomeController', 'dashboard']);
 
+    $r->addRoute('GET', '/transactions', ['App\Controllers\TransactionController', 'index']);
+    $r->addRoute('GET', '/transactions/create', ['App\Controllers\TransactionController', 'create']);
+    $r->addRoute('POST', '/transactions', ['App\Controllers\TransactionController', 'store']);
+    $r->addRoute('GET', '/transactions/{id:\d+}/edit', ['App\Controllers\TransactionController', 'edit']);
+    $r->addRoute('POST', '/transactions/{id:\d+}/update', ['App\Controllers\TransactionController', 'update']);
+    $r->addRoute('POST', '/transactions/{id:\d+}/delete', ['App\Controllers\TransactionController', 'delete']);
+
+    $r->addRoute('GET', '/categories', ['App\Controllers\CategoryController', 'index']);
+    $r->addRoute('GET', '/categories/create', ['App\Controllers\CategoryController', 'create']);
+    $r->addRoute('POST', '/categories', ['App\Controllers\CategoryController', 'store']);
+    $r->addRoute('GET', '/categories/{id:\d+}/edit', ['App\Controllers\CategoryController', 'edit']);
+    $r->addRoute('POST', '/categories/{id:\d+}/update', ['App\Controllers\CategoryController', 'update']);
+    $r->addRoute('POST', '/categories/{id:\d+}/delete', ['App\Controllers\CategoryController', 'delete']);
+
     $r->addRoute('GET', '/admin', ['App\Controllers\AdminController', 'index']);
 });
 
