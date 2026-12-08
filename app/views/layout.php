@@ -29,7 +29,7 @@ $path = strtok($_SERVER['REQUEST_URI'], '?');
             <div class="collapse navbar-collapse" id="mainNav">
                 <ul class="navbar-nav me-auto">
                     <?php if ($currentUser): ?>
-                        <?php foreach (['/dashboard' => 'Dashboard', '/transactions' => 'Transactions', '/categories' => 'Categories'] as $url => $label): ?>
+                        <?php foreach (['/dashboard' => 'Dashboard', '/transactions' => 'Transactions', '/budgets' => 'Budgets', '/recurring' => 'Recurring', '/categories' => 'Categories'] as $url => $label): ?>
                             <?php $active = str_starts_with($path, $url); ?>
                             <li class="nav-item">
                                 <a class="nav-link<?= $active ? ' active' : '' ?>" href="<?= $url ?>"

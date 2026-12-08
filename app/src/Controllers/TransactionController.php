@@ -5,7 +5,9 @@ namespace App\Controllers;
 use App\Core\Auth;
 use App\Core\Session;
 use App\Core\View;
+use App\Services\BudgetService;
 use App\Services\CategoryService;
+use App\Services\RecurringService;
 use App\Services\TransactionService;
 
 class TransactionController extends Controller
@@ -27,6 +29,7 @@ class TransactionController extends Controller
             $month = date('Y-m');
         }
 
+        (new RecurringService())->generateForUser(Auth::user()->id);
         $transactions = $this->transactionService->allForMonth(Auth::user()->id, $month);
 
         View::render('transactions/index', [
@@ -53,6 +56,7 @@ class TransactionController extends Controller
 
         $this->transactionService->create(Auth::user()->id, $data);
         Session::flash('success', 'Transaction added.');
+        $this->flashBudgetWarning($data);
         $this->redirect('/transactions?month=' . substr($data['date'], 0, 7));
     }
 
@@ -73,6 +77,7 @@ class TransactionController extends Controller
 
         $this->transactionService->update($transaction, $data);
         Session::flash('success', 'Transaction updated.');
+        $this->flashBudgetWarning($data);
         $this->redirect('/transactions?month=' . substr($data['date'], 0, 7));
     }
 
@@ -84,6 +89,21 @@ class TransactionController extends Controller
         $this->transactionService->delete($transaction);
         Session::flash('success', 'Transaction deleted.');
         $this->redirect('/transactions?month=' . substr($transaction->date, 0, 7));
+    }
+
+    /**
+     * Shows a warning when this expense brings its category to 80% or more of the budget.
+     */
+    private function flashBudgetWarning(array $data): void
+    {
+        if ($data['type'] !== 'expense') {
+            return;
+        }
+
+        $warning = (new BudgetService())->warningFor(Auth::user()->id, $data['category_id'], $data['date']);
+        if ($warning !== null) {
+            Session::flash('warning', $warning);
+        }
     }
 
     private function showForm($transaction): void

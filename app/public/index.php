@@ -28,7 +28,18 @@ $dispatcher = simpleDispatcher(function (RouteCollector $r) {
     $r->addRoute('POST', '/transactions/{id:\d+}/update', ['App\Controllers\TransactionController', 'update']);
     $r->addRoute('POST', '/transactions/{id:\d+}/delete', ['App\Controllers\TransactionController', 'delete']);
 
-    $r->addRoute('GET', '/categories', ['App\Controllers\CategoryController', 'index']);
+    $r->addRoute('GET', '/budgets', ['App\Controllers\BudgetController', 'index']);
+    $r->addRoute('POST', '/budgets', ['App\Controllers\BudgetController', 'store']);
+    $r->addRoute('POST', '/budgets/{id:\d+}/delete', ['App\Controllers\BudgetController', 'delete']);
+
+    $r->addRoute('GET', '/recurring', ['App\Controllers\RecurringController', 'index']);
+    $r->addRoute('GET', '/recurring/create', ['App\Controllers\RecurringController', 'create']);
+    $r->addRoute('POST', '/recurring', ['App\Controllers\RecurringController', 'store']);
+    $r->addRoute('GET', '/recurring/{id:\d+}/edit', ['App\Controllers\RecurringController', 'edit']);
+    $r->addRoute('POST', '/recurring/{id:\d+}/update', ['App\Controllers\RecurringController', 'update']);
+    $r->addRoute('POST', '/recurring/{id:\d+}/delete', ['App\Controllers\RecurringController', 'delete']);
+
+    $r->addRoute('GET', '/categories',['App\Controllers\CategoryController', 'index']);
     $r->addRoute('GET', '/categories/create', ['App\Controllers\CategoryController', 'create']);
     $r->addRoute('POST', '/categories', ['App\Controllers\CategoryController', 'store']);
     $r->addRoute('GET', '/categories/{id:\d+}/edit', ['App\Controllers\CategoryController', 'edit']);

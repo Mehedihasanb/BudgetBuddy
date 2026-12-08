@@ -6,6 +6,7 @@ use App\Core\Auth;
 use App\Core\Session;
 use App\Core\View;
 use App\Services\AuthService;
+use App\Services\RecurringService;
 
 class AuthController extends Controller
 {
@@ -44,6 +45,7 @@ class AuthController extends Controller
         }
 
         Auth::login($user);
+        (new RecurringService())->generateForUser($user->id);
         Session::flash('success', "Welcome back, {$user->name}!");
         $this->redirect($user->isAdmin() ? '/admin' : '/dashboard');
     }

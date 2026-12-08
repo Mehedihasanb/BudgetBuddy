@@ -61,6 +61,26 @@ class TransactionRepository extends Repository
         return (int) $this->db->lastInsertId();
     }
 
+    /**
+     * Adds a transaction that was made from a recurring transaction.
+     */
+    public function createFromRecurring(int $userId, int $recurringId, array $data): void
+    {
+        $stmt = $this->db->prepare(
+            'INSERT INTO transactions (user_id, category_id, recurring_id, type, amount, description, transaction_date)
+             VALUES (:user_id, :category_id, :recurring_id, :type, :amount, :description, :transaction_date)'
+        );
+        $stmt->execute([
+            'user_id' => $userId,
+            'category_id' => $data['category_id'],
+            'recurring_id' => $recurringId,
+            'type' => $data['type'],
+            'amount' => $data['amount'],
+            'description' => $data['description'],
+            'transaction_date' => $data['date'],
+        ]);
+    }
+
     public function update(int $id, int $userId, array $data): void
     {
         $stmt = $this->db->prepare(
