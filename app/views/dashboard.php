@@ -1,4 +1,10 @@
-<?php use App\Core\View; ?>
+<?php
+
+use App\Core\View;
+
+// given by the controller
+/** @var \App\Models\User $user */
+?>
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <h1 class="h3 mb-0">Hi, <?= View::e($user->name) ?></h1>
     <a href="/transactions/create" class="btn btn-primary">+ Add transaction</a>

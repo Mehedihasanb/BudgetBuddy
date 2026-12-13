@@ -18,6 +18,7 @@ class TransactionApiController extends ApiController
 
     public function index(): void
     {
+        $filters = [];
         $errors = $this->transactionService->validateFilters($this->query(), $filters);
         if (!empty($errors)) {
             $this->error('Some filters are not valid.', 422, $errors);
@@ -62,6 +63,7 @@ class TransactionApiController extends ApiController
 
     private function validated(): array
     {
+        $data = [];
         $errors = $this->transactionService->validate($this->body(), $this->userId, $data);
         if (!empty($errors)) {
             $this->error('The transaction is not valid.', 422, $errors);

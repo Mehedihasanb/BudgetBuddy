@@ -5,6 +5,12 @@ use App\Core\Form;
 use App\Core\Session;
 use App\Core\View;
 
+// given by the controller
+/** @var string $title */
+/** @var \App\Models\RecurringTransaction|null $item */
+/** @var array $categories */
+/** @var array $errors */
+
 $action = $item ? "/recurring/{$item->id}/update" : '/recurring';
 $hasOld = Session::old('description', "\0") !== "\0";
 

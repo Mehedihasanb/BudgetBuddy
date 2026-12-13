@@ -51,6 +51,7 @@ class TransactionController extends Controller
     {
         $this->checkCsrf();
 
+        $data = [];
         $errors = $this->transactionService->validate($_POST, Auth::user()->id, $data);
         if (!empty($errors)) {
             $this->backWithErrors('/transactions/create', $errors, $_POST);
@@ -72,6 +73,7 @@ class TransactionController extends Controller
         $this->checkCsrf();
         $transaction = $this->findOrFail($vars);
 
+        $data = [];
         $errors = $this->transactionService->validate($_POST, Auth::user()->id, $data);
         if (!empty($errors)) {
             $this->backWithErrors("/transactions/{$transaction->id}/edit", $errors, $_POST);

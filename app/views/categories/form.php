@@ -5,6 +5,11 @@ use App\Core\Form;
 use App\Core\Session;
 use App\Core\View;
 
+// given by the controller
+/** @var string $title */
+/** @var \App\Models\Category|null $category */
+/** @var array $errors */
+
 $action = $category ? "/categories/{$category->id}/update" : '/categories';
 $type = Session::old('type', $category ? $category->type : 'expense');
 ?>

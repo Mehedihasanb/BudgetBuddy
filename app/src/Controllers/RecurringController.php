@@ -37,6 +37,7 @@ class RecurringController extends Controller
     {
         $this->checkCsrf();
 
+        $data = [];
         $errors = $this->recurringService->validate($_POST, Auth::user()->id, $data);
         if (!empty($errors)) {
             $this->backWithErrors('/recurring/create', $errors, $_POST);
@@ -57,6 +58,7 @@ class RecurringController extends Controller
         $this->checkCsrf();
         $item = $this->findOrFail($vars);
 
+        $data = [];
         $errors = $this->recurringService->validate($_POST, Auth::user()->id, $data);
         if (!empty($errors)) {
             $this->backWithErrors("/recurring/{$item->id}/edit", $errors, $_POST);

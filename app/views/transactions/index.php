@@ -3,6 +3,12 @@
 use App\Core\Csrf;
 use App\Core\View;
 
+// given by the controller
+/** @var string $month */
+/** @var \App\Models\Transaction[] $transactions */
+/** @var array $totals */
+/** @var array $categories */
+
 $current = new DateTime($month . '-01');
 $previous = (clone $current)->modify('-1 month')->format('Y-m');
 $next = (clone $current)->modify('+1 month')->format('Y-m');

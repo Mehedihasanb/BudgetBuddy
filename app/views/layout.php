@@ -5,6 +5,9 @@ use App\Core\Csrf;
 use App\Core\Session;
 use App\Core\View;
 
+// given by View::render()
+/** @var string $content */
+
 $currentUser = Auth::user();
 $path = strtok($_SERVER['REQUEST_URI'], '?');
 ?>

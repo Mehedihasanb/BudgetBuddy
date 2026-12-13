@@ -31,7 +31,7 @@ class BudgetService
     /**
      * Checks the budget form. Fills $data with clean values.
      */
-    public function validate(array $input, int $userId, ?array &$data = null): array
+    public function validate(array $input, int $userId, array &$data): array
     {
         $errors = [];
         $data = [];

@@ -5,6 +5,12 @@ use App\Core\Form;
 use App\Core\Session;
 use App\Core\View;
 
+// given by the controller
+/** @var string $title */
+/** @var \App\Models\Transaction|null $transaction */
+/** @var array $categories */
+/** @var array $errors */
+
 // values: old input after an error, otherwise the transaction being edited, otherwise empty
 $value = function (string $field, string $fromTransaction = '') {
     return Session::old($field, $fromTransaction);

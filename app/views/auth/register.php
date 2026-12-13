@@ -4,6 +4,9 @@ use App\Core\Csrf;
 use App\Core\Session;
 use App\Core\View;
 
+// given by the controller
+/** @var array $errors */
+
 // helpers for the bootstrap error classes and messages
 $invalid = fn(string $field) => isset($errors[$field]) ? ' is-invalid' : '';
 $describedBy = fn(string $field) => isset($errors[$field]) ? ' aria-describedby="' . $field . '-error"' : '';

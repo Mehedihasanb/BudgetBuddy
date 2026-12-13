@@ -3,6 +3,9 @@
 use App\Core\Csrf;
 use App\Core\View;
 
+// given by the controller
+/** @var \App\Models\Category[] $categories */
+
 $groups = ['expense' => 'Expense categories', 'income' => 'Income categories'];
 ?>
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">

@@ -33,7 +33,7 @@ class TransactionService
     /**
      * Checks the search filters. Empty filters are skipped, $filters gets the clean values.
      */
-    public function validateFilters(array $input, ?array &$filters = null): array
+    public function validateFilters(array $input, array &$filters): array
     {
         $errors = [];
         $filters = [];
@@ -114,7 +114,7 @@ class TransactionService
     /**
      * Checks the transaction form. Returns errors per field, and fills $data with clean values.
      */
-    public function validate(array $input, int $userId, ?array &$data = null): array
+    public function validate(array $input, int $userId, array &$data): array
     {
         $errors = [];
         $data = [];

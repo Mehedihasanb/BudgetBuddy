@@ -34,7 +34,7 @@ class RecurringService
     /**
      * Checks the form. Fills $data with clean values.
      */
-    public function validate(array $input, int $userId, ?array &$data = null): array
+    public function validate(array $input, int $userId, array &$data): array
     {
         $errors = [];
         $data = ['is_active' => !empty($input['is_active'])];

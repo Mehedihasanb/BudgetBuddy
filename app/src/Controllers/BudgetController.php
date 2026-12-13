@@ -48,6 +48,7 @@ class BudgetController extends Controller
     {
         $this->checkCsrf();
 
+        $data = [];
         $errors = $this->budgetService->validate($_POST, Auth::user()->id, $data);
         if (!empty($errors)) {
             $this->backWithErrors('/budgets', $errors, $_POST);

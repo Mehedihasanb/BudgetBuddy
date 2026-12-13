@@ -5,6 +5,12 @@ use App\Core\Form;
 use App\Core\Session;
 use App\Core\View;
 
+// given by the controller
+/** @var \App\Models\Budget[] $budgets */
+/** @var \App\Models\Budget|null $editing */
+/** @var \App\Models\Category[] $expenseCategories */
+/** @var array $errors */
+
 $statusStyles = [
     'ok' => ['bar' => 'bg-success', 'label' => 'On track', 'badge' => 'text-bg-success'],
     'warning' => ['bar' => 'bg-warning', 'label' => 'Almost reached', 'badge' => 'text-bg-warning'],
