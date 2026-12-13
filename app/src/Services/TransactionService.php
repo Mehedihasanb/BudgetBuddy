@@ -19,7 +19,78 @@ class TransactionService
 
     public function allForMonth(int $userId, string $month): array
     {
-        return $this->transactions->allForMonth($userId, $month);
+        return $this->transactions->search($userId, [
+            'from' => $month . '-01',
+            'to' => date('Y-m-t', strtotime($month . '-01')),
+        ]);
+    }
+
+    public function search(int $userId, array $filters): array
+    {
+        return $this->transactions->search($userId, $filters);
+    }
+
+    /**
+     * Checks the search filters. Empty filters are skipped, $filters gets the clean values.
+     */
+    public function validateFilters(array $input, ?array &$filters = null): array
+    {
+        $errors = [];
+        $filters = [];
+        $input = array_filter(array_map('trim', $input), fn(string $value) => $value !== '');
+
+        if (isset($input['q'])) {
+            $filters['q'] = $input['q'];
+        }
+
+        foreach (['from', 'to'] as $field) {
+            if (!isset($input[$field])) {
+                continue;
+            }
+            if ($this->isDate($input[$field])) {
+                $filters[$field] = $input[$field];
+            } else {
+                $errors[$field] = 'Enter a valid date.';
+            }
+        }
+        if (isset($filters['from'], $filters['to']) && $filters['from'] > $filters['to']) {
+            $errors['to'] = 'The end date is before the start date.';
+        }
+
+        if (isset($input['category_id'])) {
+            if ($input['category_id'] === 'none') {
+                $filters['uncategorised'] = true;
+            } elseif (ctype_digit($input['category_id'])) {
+                $filters['category_id'] = (int) $input['category_id'];
+            } else {
+                $errors['category_id'] = 'Choose a valid category.';
+            }
+        }
+
+        if (isset($input['type'])) {
+            if (in_array($input['type'], ['income', 'expense'], true)) {
+                $filters['type'] = $input['type'];
+            } else {
+                $errors['type'] = 'Choose income or expense.';
+            }
+        }
+
+        foreach (['min', 'max'] as $field) {
+            if (!isset($input[$field])) {
+                continue;
+            }
+            $amount = str_replace(',', '.', $input[$field]);
+            if (is_numeric($amount) && (float) $amount >= 0) {
+                $filters[$field] = (float) $amount;
+            } else {
+                $errors[$field] = 'Enter a valid amount.';
+            }
+        }
+        if (isset($filters['min'], $filters['max']) && $filters['min'] > $filters['max']) {
+            $errors['max'] = 'The maximum is lower than the minimum.';
+        }
+
+        return $errors;
     }
 
     public function find(int $id, int $userId): ?Transaction
@@ -59,7 +130,7 @@ class TransactionService
 
         // accept both 12.50 and 12,50
         $amount = str_replace(',', '.', trim($input['amount'] ?? ''));
-        if (!is_numeric($amount) || (float) $amount <= 0 || (float) $amount > 1000000) {
+        if (!is_numeric($amount) || (float) $amount < 0.01 || (float) $amount > 1000000) {
             $errors['amount'] = 'Enter an amount between 0,01 and 1.000.000.';
         } else {
             $data['amount'] = round((float) $amount, 2);
@@ -72,8 +143,7 @@ class TransactionService
             $data['description'] = $description;
         }
 
-        $date = \DateTime::createFromFormat('Y-m-d', $input['date'] ?? '');
-        if ($date === false || $date->format('Y-m-d') !== $input['date']) {
+        if (!$this->isDate($input['date'] ?? '')) {
             $errors['date'] = 'Enter a valid date.';
         } else {
             $data['date'] = $input['date'];
@@ -82,9 +152,9 @@ class TransactionService
         return $errors;
     }
 
-    public function create(int $userId, array $data): void
+    public function create(int $userId, array $data): int
     {
-        $this->transactions->create($userId, $data);
+        return $this->transactions->create($userId, $data);
     }
 
     public function update(Transaction $transaction, array $data): void
@@ -95,5 +165,12 @@ class TransactionService
     public function delete(Transaction $transaction): void
     {
         $this->transactions->delete($transaction->id, $transaction->userId);
+    }
+
+    private function isDate(string $value): bool
+    {
+        // checks the format first, checkdate() refuses dates like 31 February
+        return preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $value, $parts) === 1
+            && checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1]);
     }
 }

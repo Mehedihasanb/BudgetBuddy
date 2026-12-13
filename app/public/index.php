@@ -46,6 +46,16 @@ $dispatcher = simpleDispatcher(function (RouteCollector $r) {
     $r->addRoute('POST', '/categories/{id:\d+}/update', ['App\Controllers\CategoryController', 'update']);
     $r->addRoute('POST', '/categories/{id:\d+}/delete', ['App\Controllers\CategoryController', 'delete']);
 
+    $r->addRoute('GET', '/api/transactions', ['App\Controllers\Api\TransactionApiController', 'index']);
+    $r->addRoute('POST', '/api/transactions', ['App\Controllers\Api\TransactionApiController', 'store']);
+    $r->addRoute('GET', '/api/transactions/{id:\d+}', ['App\Controllers\Api\TransactionApiController', 'show']);
+    $r->addRoute('PUT', '/api/transactions/{id:\d+}', ['App\Controllers\Api\TransactionApiController', 'update']);
+    $r->addRoute('DELETE', '/api/transactions/{id:\d+}', ['App\Controllers\Api\TransactionApiController', 'delete']);
+    $r->addRoute('GET', '/api/categories', ['App\Controllers\Api\CategoryApiController', 'index']);
+    $r->addRoute('GET', '/api/budgets', ['App\Controllers\Api\BudgetApiController', 'index']);
+    $r->addRoute('GET', '/api/stats/categories', ['App\Controllers\Api\StatsApiController', 'categories']);
+    $r->addRoute('GET', '/api/stats/monthly', ['App\Controllers\Api\StatsApiController', 'monthly']);
+
     $r->addRoute('GET', '/admin', ['App\Controllers\AdminController', 'index']);
 });
 
@@ -53,17 +63,37 @@ $httpMethod = $_SERVER['REQUEST_METHOD'];
 $uri = strtok($_SERVER['REQUEST_URI'], '?');
 $routeInfo = $dispatcher->dispatch($httpMethod, $uri);
 
+// api urls get their errors as json, pages get an error page
+$showError = function (int $status, string $message, string $view) use ($uri) {
+    if (str_starts_with($uri, '/api/')) {
+        http_response_code($status);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['message' => $message]);
+        return;
+    }
+    View::render($view, ['title' => $message], $status);
+};
+
 switch ($routeInfo[0]) {
     case FastRoute\Dispatcher::NOT_FOUND:
-        View::render('errors/404', ['title' => 'Page not found'], 404);
+        $showError(404, 'Page not found', 'errors/404');
         break;
     case FastRoute\Dispatcher::METHOD_NOT_ALLOWED:
-        http_response_code(405);
-        echo 'Method Not Allowed';
+        header('Allow: ' . implode(', ', $routeInfo[1]));
+        $showError(405, 'Method not allowed', 'errors/405');
         break;
     case FastRoute\Dispatcher::FOUND:
         [$class, $method] = $routeInfo[1];
-        $controller = new $class();
-        $controller->$method($routeInfo[2]);
+        try {
+            $controller = new $class();
+            $controller->$method($routeInfo[2]);
+        } catch (Throwable $e) {
+            // details go to the log (docker-compose logs php), not to the visitor
+            error_log((string) $e);
+            while (ob_get_level() > 0) {
+                ob_end_clean();
+            }
+            $showError(500, 'Something went wrong', 'errors/500');
+        }
         break;
 }

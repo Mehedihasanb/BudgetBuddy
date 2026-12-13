@@ -44,7 +44,7 @@ class BudgetService
         }
 
         $amount = str_replace(',', '.', trim($input['amount'] ?? ''));
-        if (!is_numeric($amount) || (float) $amount <= 0 || (float) $amount > 1000000) {
+        if (!is_numeric($amount) || (float) $amount < 0.01 || (float) $amount > 1000000) {
             $errors['amount'] = 'Enter an amount between 0,01 and 1.000.000.';
         } else {
             $data['amount'] = round((float) $amount, 2);

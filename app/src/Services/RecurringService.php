@@ -48,7 +48,7 @@ class RecurringService
         }
 
         $amount = str_replace(',', '.', trim($input['amount'] ?? ''));
-        if (!is_numeric($amount) || (float) $amount <= 0 || (float) $amount > 1000000) {
+        if (!is_numeric($amount) || (float) $amount < 0.01 || (float) $amount > 1000000) {
             $errors['amount'] = 'Enter an amount between 0,01 and 1.000.000.';
         } else {
             $data['amount'] = round((float) $amount, 2);
@@ -108,10 +108,12 @@ class RecurringService
         $added = 0;
 
         foreach ($this->recurring->activeForUser($userId) as $item) {
-            $month = $this->firstMonthToCheck($item);
-
             $this->recurring->beginTransaction();
             try {
+                // lock the row, so two requests at the same time can't add the same month twice
+                $item->lastGeneratedMonth = $this->recurring->lockLastGeneratedMonth($item->id);
+                $month = $this->firstMonthToCheck($item);
+
                 while ($month->format('Y-m-d') <= $today) {
                     $date = $this->dateInMonth($month, $item->dayOfMonth);
 

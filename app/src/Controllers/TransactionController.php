@@ -37,6 +37,8 @@ class TransactionController extends Controller
             'month' => $month,
             'transactions' => $transactions,
             'totals' => $this->transactionService->totals($transactions),
+            'categories' => $this->categoryService->groupedForUser(Auth::user()->id),
+            'modules' => ['/js/transactions.js'],
         ]);
     }
 

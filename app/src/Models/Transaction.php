@@ -2,7 +2,10 @@
 
 namespace App\Models;
 
-class Transaction
+use App\Core\View;
+use JsonSerializable;
+
+class Transaction implements JsonSerializable
 {
     public int $id;
     public int $userId;
@@ -33,6 +36,27 @@ class Transaction
         $transaction->categoryName = $row['category_name'] ?? null;
         $transaction->categoryColor = $row['category_color'] ?? null;
         return $transaction;
+    }
+
+    /**
+     * What the API returns for a transaction.
+     */
+    public function jsonSerialize(): array
+    {
+        return [
+            'id' => $this->id,
+            'type' => $this->type,
+            'amount' => $this->amount,
+            'description' => $this->description,
+            'date' => $this->date,
+            'is_recurring' => $this->recurringId !== null,
+            'category' => $this->categoryId === null ? null : [
+                'id' => $this->categoryId,
+                'name' => $this->categoryName,
+                'color' => $this->categoryColor,
+                'text_color' => View::textColorFor($this->categoryColor),
+            ],
+        ];
     }
 
     public function isIncome(): bool

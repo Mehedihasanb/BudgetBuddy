@@ -12,21 +12,45 @@ class TransactionRepository extends Repository
          LEFT JOIN categories c ON c.id = t.category_id';
 
     /**
-     * All transactions of a user in one month (format Y-m), newest first.
+     * Transactions of a user that match the filters, newest first.
+     * Every filter is optional: from, to, q, category_id, type, min and max.
      */
-    public function allForMonth(int $userId, string $month): array
+    public function search(int $userId, array $filters): array
     {
+        $where = ['t.user_id = :user_id'];
+        $params = ['user_id' => $userId];
+
+        $conditions = [
+            'from' => 't.transaction_date >= :from',
+            'to' => 't.transaction_date <= :to',
+            'category_id' => 't.category_id = :category_id',
+            'type' => 't.type = :type',
+            'min' => 't.amount >= :min',
+            'max' => 't.amount <= :max',
+        ];
+        foreach ($conditions as $filter => $condition) {
+            if (isset($filters[$filter])) {
+                $where[] = $condition;
+                $params[$filter] = $filters[$filter];
+            }
+        }
+
+        if (!empty($filters['uncategorised'])) {
+            $where[] = 't.category_id IS NULL';
+        }
+
+        if (isset($filters['q'])) {
+            $where[] = 't.description LIKE :q';
+            // % and _ have a special meaning in LIKE, here they are normal text
+            $params['q'] = '%' . addcslashes($filters['q'], '%_\\') . '%';
+        }
+
         $stmt = $this->db->prepare(
             self::SELECT_WITH_CATEGORY . '
-             WHERE t.user_id = :user_id AND t.transaction_date >= :start AND t.transaction_date < :end
+             WHERE ' . implode(' AND ', $where) . '
              ORDER BY t.transaction_date DESC, t.id DESC'
         );
-        $start = new \DateTime($month . '-01');
-        $stmt->execute([
-            'user_id' => $userId,
-            'start' => $start->format('Y-m-d'),
-            'end' => $start->modify('+1 month')->format('Y-m-d'),
-        ]);
+        $stmt->execute($params);
 
         return array_map([Transaction::class, 'fromRow'], $stmt->fetchAll());
     }

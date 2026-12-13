@@ -63,6 +63,17 @@ class RecurringRepository extends Repository
         $stmt->execute(array_merge(['id' => $id, 'user_id' => $userId], $this->params($data)));
     }
 
+    /**
+     * Reads the last generated month and locks the row until the database transaction ends.
+     */
+    public function lockLastGeneratedMonth(int $id): ?string
+    {
+        $stmt = $this->db->prepare('SELECT last_generated_month FROM recurring_transactions WHERE id = :id FOR UPDATE');
+        $stmt->execute(['id' => $id]);
+
+        return $stmt->fetchColumn() ?: null;
+    }
+
     public function setLastGeneratedMonth(int $id, string $month): void
     {
         $stmt = $this->db->prepare('UPDATE recurring_transactions SET last_generated_month = :month WHERE id = :id');

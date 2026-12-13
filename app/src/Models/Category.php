@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
-class Category
+use JsonSerializable;
+
+class Category implements JsonSerializable
 {
     public int $id;
     public ?int $userId;
@@ -21,5 +23,16 @@ class Category
         $category->color = $row['color'];
         $category->transactionCount = (int) ($row['transaction_count'] ?? 0);
         return $category;
+    }
+
+    public function jsonSerialize(): array
+    {
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'type' => $this->type,
+            'color' => $this->color,
+            'transaction_count' => $this->transactionCount,
+        ];
     }
 }

@@ -14,7 +14,7 @@ use App\Core\View;
 <?php if (empty($items)): ?>
     <div class="alert alert-info">No recurring transactions yet, for example rent or a subscription.</div>
 <?php else: ?>
-    <div class="table-responsive bg-white rounded shadow-sm">
+    <div class="table-responsive overflow-y-hidden position-relative bg-white rounded shadow-sm">
         <table class="table table-hover align-middle mb-0">
             <caption class="visually-hidden">Recurring transactions</caption>
             <thead class="table-light">

@@ -13,6 +13,9 @@ $path = strtok($_SERVER['REQUEST_URI'], '?');
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <?php if ($currentUser): ?>
+        <meta name="csrf-token" content="<?= Csrf::token() ?>">
+    <?php endif; ?>
     <title><?= View::e($title ?? 'BudgetBuddy') ?> - BudgetBuddy</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
 </head>
@@ -83,5 +86,11 @@ $path = strtok($_SERVER['REQUEST_URI'], '?');
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <?php foreach ($scripts ?? [] as $src): ?>
+        <script src="<?= View::e($src) ?>"></script>
+    <?php endforeach; ?>
+    <?php foreach ($modules ?? [] as $src): ?>
+        <script type="module" src="<?= View::e($src) ?>"></script>
+    <?php endforeach; ?>
 </body>
 </html>

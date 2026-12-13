@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
-class Budget
+use JsonSerializable;
+
+class Budget implements JsonSerializable
 {
     public const WARNING_PERCENTAGE = 80;
 
@@ -27,6 +29,19 @@ class Budget
         $budget->categoryColor = $row['category_color'];
         $budget->spent = (float) ($row['spent'] ?? 0);
         return $budget;
+    }
+
+    public function jsonSerialize(): array
+    {
+        return [
+            'id' => $this->id,
+            'category' => ['id' => $this->categoryId, 'name' => $this->categoryName, 'color' => $this->categoryColor],
+            'amount' => $this->amount,
+            'spent' => $this->spent,
+            'remaining' => round($this->remaining(), 2),
+            'percentage' => $this->percentage(),
+            'status' => $this->status(),
+        ];
     }
 
     public function percentage(): int
