@@ -50,6 +50,7 @@ class Transaction implements JsonSerializable
             'description' => $this->description,
             'date' => $this->date,
             'is_recurring' => $this->recurringId !== null,
+            'receipt_url' => $this->receiptPath !== null ? "/transactions/{$this->id}/receipt" : null,
             'category' => $this->categoryId === null ? null : [
                 'id' => $this->categoryId,
                 'name' => $this->categoryName,

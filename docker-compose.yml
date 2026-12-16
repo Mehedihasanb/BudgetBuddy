@@ -17,6 +17,7 @@ services:
         env_file: .env
         volumes:
             - ./app:/app
+            - ./uploads.ini:/usr/local/etc/php/conf.d/uploads.ini
         depends_on:
             mysql:
                 condition: service_healthy

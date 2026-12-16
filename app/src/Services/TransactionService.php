@@ -10,11 +10,13 @@ class TransactionService
 {
     private TransactionRepository $transactions;
     private CategoryRepository $categories;
+    private ReceiptService $receipts;
 
     public function __construct()
     {
         $this->transactions = new TransactionRepository();
         $this->categories = new CategoryRepository();
+        $this->receipts = new ReceiptService();
     }
 
     public function allForMonth(int $userId, string $month): array
@@ -152,19 +154,63 @@ class TransactionService
         return $errors;
     }
 
-    public function create(int $userId, array $data): int
+    /**
+     * Checks the uploaded receipt ($_FILES entry). Returns an error message or null.
+     */
+    public function validateReceipt(?array $file): ?string
     {
-        return $this->transactions->create($userId, $data);
+        return $this->receipts->validate($file);
     }
 
-    public function update(Transaction $transaction, array $data): void
+    /**
+     * Adds a transaction, with the receipt when one was uploaded. Returns the new id.
+     */
+    public function create(int $userId, array $data, ?array $receipt = null): int
+    {
+        if ($this->receipts->hasUpload($receipt)) {
+            $data['receipt_path'] = $this->receipts->store($receipt);
+        }
+
+        try {
+            return $this->transactions->create($userId, $data);
+        } catch (\Throwable $e) {
+            // no transaction was saved, so the file would never be used
+            $this->receipts->delete($data['receipt_path'] ?? null);
+            throw $e;
+        }
+    }
+
+    /**
+     * Saves the changes. A new upload replaces the old receipt, $removeReceipt deletes it.
+     */
+    public function update(Transaction $transaction, array $data, ?array $receipt = null, bool $removeReceipt = false): void
     {
         $this->transactions->update($transaction->id, $transaction->userId, $data);
+
+        $newReceipt = $this->receipts->hasUpload($receipt) ? $this->receipts->store($receipt) : null;
+        if ($newReceipt !== null || $removeReceipt) {
+            $this->transactions->setReceipt($transaction->id, $transaction->userId, $newReceipt);
+            $this->receipts->delete($transaction->receiptPath);
+        }
     }
 
     public function delete(Transaction $transaction): void
     {
         $this->transactions->delete($transaction->id, $transaction->userId);
+        $this->receipts->delete($transaction->receiptPath);
+    }
+
+    /**
+     * Path of the receipt file of a transaction, or null when it has none.
+     */
+    public function receiptPath(Transaction $transaction): ?string
+    {
+        return $transaction->receiptPath === null ? null : $this->receipts->path($transaction->receiptPath);
+    }
+
+    public function receiptType(string $path): string
+    {
+        return $this->receipts->mimeType($path);
     }
 
     private function isDate(string $value): bool

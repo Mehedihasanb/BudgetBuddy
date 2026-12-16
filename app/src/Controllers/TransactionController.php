@@ -7,6 +7,7 @@ use App\Core\Session;
 use App\Core\View;
 use App\Services\BudgetService;
 use App\Services\CategoryService;
+use App\Services\CsvExportService;
 use App\Services\RecurringService;
 use App\Services\TransactionService;
 
@@ -52,12 +53,12 @@ class TransactionController extends Controller
         $this->checkCsrf();
 
         $data = [];
-        $errors = $this->transactionService->validate($_POST, Auth::user()->id, $data);
+        $errors = $this->validated($data);
         if (!empty($errors)) {
             $this->backWithErrors('/transactions/create', $errors, $_POST);
         }
 
-        $this->transactionService->create(Auth::user()->id, $data);
+        $this->transactionService->create(Auth::user()->id, $data, $_FILES['receipt'] ?? null);
         Session::flash('success', 'Transaction added.');
         $this->flashBudgetWarning($data);
         $this->redirect('/transactions?month=' . substr($data['date'], 0, 7));
@@ -74,12 +75,12 @@ class TransactionController extends Controller
         $transaction = $this->findOrFail($vars);
 
         $data = [];
-        $errors = $this->transactionService->validate($_POST, Auth::user()->id, $data);
+        $errors = $this->validated($data);
         if (!empty($errors)) {
             $this->backWithErrors("/transactions/{$transaction->id}/edit", $errors, $_POST);
         }
 
-        $this->transactionService->update($transaction, $data);
+        $this->transactionService->update($transaction, $data, $_FILES['receipt'] ?? null, !empty($_POST['remove_receipt']));
         Session::flash('success', 'Transaction updated.');
         $this->flashBudgetWarning($data);
         $this->redirect('/transactions?month=' . substr($data['date'], 0, 7));
@@ -93,6 +94,68 @@ class TransactionController extends Controller
         $this->transactionService->delete($transaction);
         Session::flash('success', 'Transaction deleted.');
         $this->redirect('/transactions?month=' . substr($transaction->date, 0, 7));
+    }
+
+    /**
+     * Shows the receipt of a transaction. Only the owner gets it, everyone else gets a 404.
+     */
+    public function receipt(array $vars): void
+    {
+        $transaction = $this->findOrFail($vars);
+        $path = $this->transactionService->receiptPath($transaction);
+        if ($path === null) {
+            $this->notFound();
+        }
+
+        $type = $this->transactionService->receiptType($path);
+        $extension = pathinfo($path, PATHINFO_EXTENSION);
+
+        header('Content-Type: ' . $type);
+        header('Content-Length: ' . filesize($path));
+        header("Content-Disposition: inline; filename=\"receipt-{$transaction->id}.{$extension}\"");
+        // the browser must not guess another type, and a PDF can't run scripts on our site
+        header('X-Content-Type-Options: nosniff');
+        header('Content-Security-Policy: sandbox');
+        header('Cache-Control: private, max-age=3600');
+        readfile($path);
+    }
+
+    /**
+     * Downloads the transactions as CSV, with the same filters as the list.
+     */
+    public function export(): void
+    {
+        $input = array_filter($_GET, 'is_string');
+        $input += ['from' => date('Y-m-01'), 'to' => date('Y-m-t')];
+
+        $filters = [];
+        $errors = $this->transactionService->validateFilters($input, $filters);
+        if (!empty($errors)) {
+            Session::flash('danger', 'The export could not be made: ' . implode(' ', $errors));
+            $this->redirect('/transactions');
+        }
+
+        $transactions = $this->transactionService->search(Auth::user()->id, $filters);
+        $export = new CsvExportService();
+
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="' . $export->fileName($filters) . '"');
+        header('Cache-Control: no-store');
+        $export->write($transactions, fopen('php://output', 'w'));
+    }
+
+    /**
+     * Checks the form fields and the receipt together, so all errors show at once.
+     */
+    private function validated(array &$data): array
+    {
+        $errors = $this->transactionService->validate($_POST, Auth::user()->id, $data);
+
+        $receiptError = $this->transactionService->validateReceipt($_FILES['receipt'] ?? null);
+        if ($receiptError !== null) {
+            $errors['receipt'] = $receiptError;
+        }
+        return $errors;
     }
 
     /**

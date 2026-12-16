@@ -70,8 +70,8 @@ class TransactionRepository extends Repository
     public function create(int $userId, array $data): int
     {
         $stmt = $this->db->prepare(
-            'INSERT INTO transactions (user_id, category_id, type, amount, description, transaction_date)
-             VALUES (:user_id, :category_id, :type, :amount, :description, :transaction_date)'
+            'INSERT INTO transactions (user_id, category_id, type, amount, description, transaction_date, receipt_path)
+             VALUES (:user_id, :category_id, :type, :amount, :description, :transaction_date, :receipt_path)'
         );
         $stmt->execute([
             'user_id' => $userId,
@@ -80,6 +80,7 @@ class TransactionRepository extends Repository
             'amount' => $data['amount'],
             'description' => $data['description'],
             'transaction_date' => $data['date'],
+            'receipt_path' => $data['receipt_path'] ?? null,
         ]);
 
         return (int) $this->db->lastInsertId();
@@ -122,6 +123,12 @@ class TransactionRepository extends Repository
             'description' => $data['description'],
             'transaction_date' => $data['date'],
         ]);
+    }
+
+    public function setReceipt(int $id, int $userId, ?string $receiptPath): void
+    {
+        $stmt = $this->db->prepare('UPDATE transactions SET receipt_path = :receipt_path WHERE id = :id AND user_id = :user_id');
+        $stmt->execute(['id' => $id, 'user_id' => $userId, 'receipt_path' => $receiptPath]);
     }
 
     public function delete(int $id, int $userId): void

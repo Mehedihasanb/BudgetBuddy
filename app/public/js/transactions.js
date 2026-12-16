@@ -7,6 +7,7 @@ const empty = document.getElementById('no-transactions');
 const status = document.getElementById('filter-status');
 const errorBox = document.getElementById('filter-error');
 const template = document.getElementById('transaction-row');
+const exportLink = document.getElementById('export-link');
 
 let controller = null;
 let timer = null;
@@ -23,6 +24,8 @@ async function load(message = '') {
 
     try {
         const query = new URLSearchParams(new FormData(form));
+        // the CSV export downloads exactly what the list shows
+        exportLink.href = `/transactions/export?${query}`;
         const data = await api(`/api/transactions?${query}`, { signal: controller.signal });
         showTransactions(data.transactions);
         showTotals(data.totals);
@@ -69,7 +72,15 @@ function createRow(transaction) {
     const description = row.querySelector('[data-field="description"]');
     description.textContent = `${transaction.description} `;
     if (transaction.is_recurring) {
-        description.append(element('span', 'badge text-bg-light border', 'Recurring'));
+        description.append(element('span', 'badge text-bg-light border', 'Recurring'), ' ');
+    }
+    if (transaction.receipt_url) {
+        const link = element('a', 'badge text-bg-light border text-decoration-none', 'Receipt');
+        link.href = transaction.receipt_url;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.append(element('span', 'visually-hidden', ` of ${transaction.description}`));
+        description.append(link);
     }
 
     const amount = row.querySelector('[data-field="amount"]');

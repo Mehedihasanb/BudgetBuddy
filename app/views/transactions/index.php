@@ -15,7 +15,11 @@ $next = (clone $current)->modify('+1 month')->format('Y-m');
 ?>
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <h1 class="h3 mb-0">Transactions</h1>
-    <a href="/transactions/create" class="btn btn-primary">+ Add transaction</a>
+    <div class="d-flex gap-2">
+        <a href="/transactions/export?from=<?= $current->format('Y-m-01') ?>&amp;to=<?= $current->format('Y-m-t') ?>"
+           id="export-link" class="btn btn-outline-secondary">Export CSV</a>
+        <a href="/transactions/create" class="btn btn-primary">+ Add transaction</a>
+    </div>
 </div>
 
 <nav class="d-flex align-items-center gap-2 mb-3" aria-label="Choose month">
@@ -138,6 +142,10 @@ $next = (clone $current)->modify('+1 month')->format('Y-m');
                         <?= View::e($transaction->description) ?>
                         <?php if ($transaction->recurringId): ?>
                             <span class="badge text-bg-light border">Recurring</span>
+                        <?php endif; ?>
+                        <?php if ($transaction->receiptPath): ?>
+                            <a href="/transactions/<?= $transaction->id ?>/receipt" target="_blank" rel="noopener"
+                               class="badge text-bg-light border text-decoration-none">Receipt<span class="visually-hidden"> of <?= View::e($transaction->description) ?></span></a>
                         <?php endif; ?>
                     </td>
                     <td>

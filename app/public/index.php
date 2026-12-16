@@ -22,6 +22,8 @@ $dispatcher = simpleDispatcher(function (RouteCollector $r) {
     $r->addRoute('GET', '/dashboard', ['App\Controllers\HomeController', 'dashboard']);
 
     $r->addRoute('GET', '/transactions', ['App\Controllers\TransactionController', 'index']);
+    $r->addRoute('GET', '/transactions/export', ['App\Controllers\TransactionController', 'export']);
+    $r->addRoute('GET', '/transactions/{id:\d+}/receipt', ['App\Controllers\TransactionController', 'receipt']);
     $r->addRoute('GET', '/transactions/create', ['App\Controllers\TransactionController', 'create']);
     $r->addRoute('POST', '/transactions', ['App\Controllers\TransactionController', 'store']);
     $r->addRoute('GET', '/transactions/{id:\d+}/edit', ['App\Controllers\TransactionController', 'edit']);
